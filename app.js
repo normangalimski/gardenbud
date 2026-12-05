@@ -68,12 +68,12 @@ const nameOf = id => S.members[id]?.first_name || 'Someone';
 
 // ---------------------------------------------------------------- categories + presets
 const CATS = {
-  veg: { label: 'Vegetable', color: '#5b9a4b' },
-  herb: { label: 'Herb', color: '#3f9e8f' },
-  fruit: { label: 'Fruit / shrub', color: '#8a5bb0' },
-  flower: { label: 'Flower', color: '#d6609a' },
-  other: { label: 'Other', color: '#a07850' },
-  fixed: { label: 'Furniture', color: '#9aa0a6' },
+  veg: { label: 'Vegetable', color: '#7fae6a' },
+  herb: { label: 'Herb', color: '#6aa89a' },
+  fruit: { label: 'Fruit / shrub', color: '#a88cc6' },
+  flower: { label: 'Flower', color: '#e591b2' },
+  other: { label: 'Other', color: '#c49a6c' },
+  fixed: { label: 'Furniture', color: '#bfb3a0' },
 };
 const pc = (name, cat, d) => ({ name, cat, shape: 'circle', w: d, h: d });
 const pr = (name, cat, w, h) => ({ name, cat, shape: 'rect', w, h });
@@ -509,13 +509,17 @@ function drawSvg(data, o) {
   const nss = 'vector-effect="non-scaling-stroke"';
   const out = [];
   const titleH = o.title ? 90 / sc : 0;
-  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(cw * sc)}" height="${Math.round((ch + titleH) * sc)}" viewBox="0 ${-titleH} ${cw} ${ch + titleH}" font-family="-apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">`);
+  out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(cw * sc)}" height="${Math.round((ch + titleH) * sc)}" viewBox="0 ${-titleH} ${cw} ${ch + titleH}" font-family="Nunito, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif">`);
   const dot = 8 / sc;
   out.push(`<defs><pattern id="bed" width="${dot}" height="${dot}" patternUnits="userSpaceOnUse">
-    <rect width="100%" height="100%" fill="#d9eac4"/><circle cx="${dot / 2}" cy="${dot / 2}" r="${1.1 / sc}" fill="#9cc47e"/></pattern></defs>`);
+    <rect width="100%" height="100%" fill="#d3e5b5"/><circle cx="${dot / 2}" cy="${dot / 2}" r="${1.2 / sc}" fill="#a8c98a"/></pattern></defs>`);
   out.push(`<defs><pattern id="hatch" width="${10 / sc * 1.2}" height="${10 / sc * 1.2}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-    <rect width="100%" height="100%" fill="#e4dccb"/><line x1="0" y1="0" x2="0" y2="${10 / sc * 1.2}" stroke="#b9ad93" stroke-width="${3 / sc}"/></pattern></defs>`);
-  out.push(`<rect x="0" y="${-titleH}" width="${cw}" height="${ch + titleH}" fill="${o.title ? '#ffffff' : '#e8ebe2'}"/>`);
+    <rect width="100%" height="100%" fill="#efe2c8"/><line x1="0" y1="0" x2="0" y2="${10 / sc * 1.2}" stroke="#d6bf98" stroke-width="${3 / sc}"/></pattern></defs>`);
+  // soft painted fills: paper for the space, a light wash on every pot and plant
+  out.push(`<defs><radialGradient id="paper" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#fffaea"/><stop offset="1" stop-color="#f6e9cb"/></radialGradient>
+    <radialGradient id="meadow" cx="30%" cy="20%" r="90%"><stop offset="0" stop-color="#e9f0d6"/><stop offset=".6" stop-color="#dde9c6"/><stop offset="1" stop-color="#d2e1ba"/></radialGradient>
+    ${Object.entries(CATS).map(([k, c]) => `<radialGradient id="wash-${k}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${c.color}" stop-opacity=".7"/><stop offset="1" stop-color="${c.color}"/></radialGradient>`).join('')}</defs>`);
+  out.push(`<rect x="0" y="${-titleH}" width="${cw}" height="${ch + titleH}" fill="${o.title ? '#fffaf0' : 'url(#meadow)'}"/>`);
   if (o.title) {
     out.push(`<text x="${12 / sc}" y="${-titleH + 38 / sc}" font-size="${28 / sc}" font-weight="700" fill="#23271f">${esc(o.title)}</text>`);
     out.push(`<text x="${12 / sc}" y="${-titleH + 68 / sc}" font-size="${16 / sc}" fill="#6b6f66">${esc(o.subtitle || '')}</text>`);
@@ -529,12 +533,12 @@ function drawSvg(data, o) {
     if (step * labelEvery * sc < 45) labelEvery *= 2;
     for (let i = 1, x = step; x < cw; i++, x += step) {
       const major = i % labelEvery === 0;
-      out.push(`<line x1="${x}" y1="0" x2="${x}" y2="${ch}" stroke="rgba(0,0,0,${major ? .12 : .05})" stroke-width="1" ${nss}/>`);
-      if (major) out.push(`<text x="${x + 3 / sc}" y="${ch - 4 / sc}" font-size="${10 / sc}" fill="rgba(0,0,0,.35)">${imp ? Math.round(x / 30.48) + ' ft' : (x / 100) + ' m'}</text>`);
+      out.push(`<line x1="${x}" y1="0" x2="${x}" y2="${ch}" stroke="rgba(110,85,50,${major ? .16 : .07})" stroke-width="1" ${nss}/>`);
+      if (major) out.push(`<text x="${x + 3 / sc}" y="${ch - 4 / sc}" font-size="${10 / sc}" fill="rgba(110,85,50,.5)">${imp ? Math.round(x / 30.48) + ' ft' : (x / 100) + ' m'}</text>`);
     }
     for (let i = 1, y = step; y < ch; i++, y += step) {
       const major = i % labelEvery === 0;
-      out.push(`<line x1="0" y1="${y}" x2="${cw}" y2="${y}" stroke="rgba(0,0,0,${major ? .12 : .05})" stroke-width="1" ${nss}/>`);
+      out.push(`<line x1="0" y1="${y}" x2="${cw}" y2="${y}" stroke="rgba(110,85,50,${major ? .16 : .07})" stroke-width="1" ${nss}/>`);
     }
   }
   // garden area: outline pass, then fill pass, so overlapping shapes merge into one outline
@@ -546,11 +550,11 @@ function drawSvg(data, o) {
   const adds = spaces.filter(s => !nested(s)), innerSpaces = spaces.filter(nested);
   const interShapes = o.mode === 'shape';
   out.push('<g>');
-  adds.forEach(s => out.push(shapeTag(s, `fill="none" stroke="#5b5f52" stroke-width="5" ${nss}`)));
-  adds.forEach(s => out.push(shapeTag(s, `fill="#f7f2e2" ${interShapes ? `data-shape="${s.id}" ${isLocked(s, shapes) ? 'data-locked="1"' : 'class="shape-sel"'}` : ''}`)));
+  adds.forEach(s => out.push(shapeTag(s, `fill="none" stroke="#9a7b55" stroke-width="5" ${nss}`)));
+  adds.forEach(s => out.push(shapeTag(s, `fill="url(#paper)" ${interShapes ? `data-shape="${s.id}" ${isLocked(s, shapes) ? 'data-locked="1"' : 'class="shape-sel"'}` : ''}`)));
   adds.filter(s => s.label).forEach(s => {
     const fs = 12 * fk / sc;
-    out.push(`<text x="${s.x + 6 / sc}" y="${s.y + fs + 4 / sc}" font-size="${fs}" font-weight="600" fill="#8a8470" pointer-events="none">${esc(s.label)}</text>`);
+    out.push(`<text x="${s.x + 6 / sc}" y="${s.y + fs + 4 / sc}" font-size="${fs}" font-weight="600" fill="#a08a66" pointer-events="none">${esc(s.label)}</text>`);
   });
   const filled = (list, fill, stroke, ink) => list.forEach(s => {
     out.push(shapeTag(s, `fill="${fill}" stroke="${stroke}" stroke-width="2.5" ${nss} ${interShapes ? `data-shape="${s.id}" class="shape-sel"` : ''}`));
@@ -560,11 +564,11 @@ function drawSvg(data, o) {
       if (t) out.push(`<text x="${s.x + s.w / 2}" y="${s.y + s.h / 2}" font-size="${fs}" font-weight="600" text-anchor="middle" dominant-baseline="central" fill="${ink}" pointer-events="none">${esc(t)}</text>`);
     }
   });
-  filled(innerSpaces, '#efe5c8', '#5b5f52', '#6b604a');
-  filled(zones, '#e3e1db', '#7d8077', '#4a4d45');
-  filled(beds, 'url(#bed)', '#4e8f3a', '#2f5e27');
+  filled(innerSpaces, '#f3e3bd', '#9a7b55', '#7a5f3d');
+  filled(zones, '#e7e1d6', '#a3978a', '#6b6055');
+  filled(beds, 'url(#bed)', '#6f9a4f', '#46692f');
   cuts.forEach(s => {
-    out.push(shapeTag(s, `fill="url(#hatch)" stroke="#8a7f66" stroke-width="1.5" stroke-dasharray="5 4" ${nss} ${interShapes ? `data-shape="${s.id}" class="shape-sel"` : ''}`));
+    out.push(shapeTag(s, `fill="url(#hatch)" stroke="#b39a74" stroke-width="1.5" stroke-dasharray="5 4" ${nss} ${interShapes ? `data-shape="${s.id}" class="shape-sel"` : ''}`));
     if (s.label) {
       const fs = clamp(12 / sc, 2, Math.min(s.w, s.h) / 3);
       const t = fitText(s.label, s.w, s.h, fs);
@@ -576,7 +580,7 @@ function drawSvg(data, o) {
   (data.labels || []).forEach(l => {
     const fs = 13 * fk / sc;
     const sel = o.selLabel === l.id;
-    out.push(`<text x="${l.x}" y="${l.y}" font-size="${fs}" font-weight="700" letter-spacing="${fs * 0.04}" fill="${sel ? '#b07d00' : '#55594f'}" ${interShapes ? `data-label="${l.id}" class="shape-sel"` : 'pointer-events="none"'}>${esc(l.text)}</text>`);
+    out.push(`<text x="${l.x}" y="${l.y}" font-size="${fs}" font-weight="700" letter-spacing="${fs * 0.04}" fill="${sel ? '#c48a1c' : '#7a5f3d'}" ${interShapes ? `data-label="${l.id}" class="shape-sel"` : 'pointer-events="none"'}>${esc(l.text)}</text>`);
   });
   // items (furniture first)
   const items = [...(data.items || [])].sort((a, b) => (a.cat === 'fixed' ? 0 : 1) - (b.cat === 'fixed' ? 0 : 1));
@@ -585,12 +589,12 @@ function drawSvg(data, o) {
     const c = CATS[it.cat] || CATS.other;
     const under = /table/i.test(it.name) && it.cat === 'fixed';
     const sel = o.sel === it.id;
-    const fill = `fill="${c.color}" fill-opacity="${under ? .35 : it.cat === 'fixed' ? .8 : .92}"`;
-    const stroke = sel ? `stroke="#f2b400" stroke-width="3.5" ${nss}` : `stroke="rgba(0,0,0,.4)" stroke-width="1.2" ${under ? 'stroke-dasharray="4 3"' : ''} ${nss}`;
+    const fill = `fill="url(#wash-${CATS[it.cat] ? it.cat : 'other'})" fill-opacity="${under ? .35 : it.cat === 'fixed' ? .85 : .95}"`;
+    const stroke = sel ? `stroke="#f0a93b" stroke-width="3.5" ${nss}` : `stroke="rgba(110,80,45,.45)" stroke-width="1.3" ${under ? 'stroke-dasharray="4 3"' : ''} ${nss}`;
     out.push(`<g class="itm" data-id="${it.id}">${shapeTag(it.shape === 'circle' ? { ...it, kind: 'circle' } : it, `${fill} ${stroke}`)}`);
     const fs = clamp(11 * fk / sc, 1.2, Math.min(it.w, it.h) * 0.42);
     const t = fitText(it.name, it.w, it.h, fs);
-    if (t) out.push(`<text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="${it.cat === 'fixed' ? '#23271f' : '#fff'}" pointer-events="none">${esc(t)}</text>`);
+    if (t) out.push(`<text x="${it.x + it.w / 2}" y="${it.y + it.h / 2}" font-size="${fs}" text-anchor="middle" dominant-baseline="central" fill="${it.cat === 'fixed' ? '#4a3b2c' : '#fffdf5'}" ${it.cat === 'fixed' ? '' : 'stroke="rgba(80,55,30,.35)" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round" vector-effect="non-scaling-stroke"'} font-weight="700" pointer-events="none">${esc(t)}</text>`);
     out.push('</g>');
   }
   out.push('</g>');
@@ -601,13 +605,13 @@ function drawSvg(data, o) {
     for (const dir of dirs) {
       const hx = dir.includes('w') ? b.x : dir.includes('e') ? b.x + b.w : b.x + b.w / 2;
       const hy = dir.includes('n') ? b.y : dir.includes('s') ? b.y + b.h : b.y + b.h / 2;
-      out.push(`<rect data-hdir="${dir}" x="${hx - hs}" y="${hy - hs}" width="${hs * 2}" height="${hs * 2}" rx="${hs * .3}" fill="#fff" stroke="#f2b400" stroke-width="2" ${nss} style="cursor:${CURSORS[dir]}"/>`);
+      out.push(`<rect data-hdir="${dir}" x="${hx - hs}" y="${hy - hs}" width="${hs * 2}" height="${hs * 2}" rx="${hs * .3}" fill="#fff" stroke="#f0a93b" stroke-width="2" ${nss} style="cursor:${CURSORS[dir]}"/>`);
     }
   };
   if (interShapes && o.selShape) {
     const s = shapes.find(x => x.id === o.selShape);
     if (s) {
-      out.push(shapeTag(s, `fill="none" stroke="#f2b400" stroke-width="3" ${nss} pointer-events="none"`));
+      out.push(shapeTag(s, `fill="none" stroke="#f0a93b" stroke-width="3" ${nss} pointer-events="none"`));
       if (o.canEdit && !isLocked(s, shapes)) handles(s, s.kind === 'circle');
     }
   }
@@ -625,10 +629,10 @@ function thumbSvg(data) {
   const w = Math.max(r + 20, 50), h = Math.max(b + 20, 30);
   const parts = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">`];
   const sh = data.shapes || [];
-  sh.filter(s => roleOf(s, sh) === 'space').forEach(s => parts.push(shapeTag(s, 'fill="#f7f2e2" stroke="#8b8f80" stroke-width="2" vector-effect="non-scaling-stroke"')));
-  sh.filter(s => roleOf(s, sh) === 'zone').forEach(s => parts.push(shapeTag(s, 'fill="#dedbd3" stroke="#8b8f80" stroke-width="1.5" vector-effect="non-scaling-stroke"')));
-  sh.filter(s => isBed(s, sh)).forEach(s => parts.push(shapeTag(s, 'fill="#cfe3b6" stroke="#4e8f3a" stroke-width="1.5" vector-effect="non-scaling-stroke"')));
-  (data.shapes || []).filter(s => s.cut).forEach(s => parts.push(shapeTag(s, 'fill="#ddd3bd"')));
+  sh.filter(s => roleOf(s, sh) === 'space').forEach(s => parts.push(shapeTag(s, 'fill="#fbf1d8" stroke="#a88b63" stroke-width="2" vector-effect="non-scaling-stroke"')));
+  sh.filter(s => roleOf(s, sh) === 'zone').forEach(s => parts.push(shapeTag(s, 'fill="#e7e1d6" stroke="#a3978a" stroke-width="1.5" vector-effect="non-scaling-stroke"')));
+  sh.filter(s => isBed(s, sh)).forEach(s => parts.push(shapeTag(s, 'fill="#d3e5b5" stroke="#6f9a4f" stroke-width="1.5" vector-effect="non-scaling-stroke"')));
+  (data.shapes || []).filter(s => s.cut).forEach(s => parts.push(shapeTag(s, 'fill="#efe2c8"')));
   (data.items || []).forEach(it => parts.push(shapeTag(it.shape === 'circle' ? { ...it, kind: 'circle' } : it, `fill="${(CATS[it.cat] || CATS.other).color}"`)));
   parts.push('</svg>');
   return parts.join('');
