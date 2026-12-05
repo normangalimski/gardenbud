@@ -1,0 +1,18 @@
+# Supabase pauses free projects after 7 days without activity.
+# This pings the database twice a week so GardenBud stays awake.
+name: Keep GardenBud awake
+on:
+  schedule:
+    - cron: "17 16 * * 1,4"   # Mondays and Thursdays
+  workflow_dispatch: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase
+        run: |
+          URL="https://rugiwayjfvopffytitbg.supabase.co"
+          KEY="sb_publishable_WkAazgYAq6pvDiqLEi8DRw_cld3YFYd"
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/rest/v1/designs?select=id&limit=1" -H "apikey: $KEY")
+          echo "Supabase answered $code"
+          curl -s -o /dev/null "$URL/auth/v1/health" -H "apikey: $KEY"

@@ -107,7 +107,8 @@ async function ensureSession() {
 async function myMemberId() {
   const s = await getSession();
   if (!s) return null;
-  const { data } = await sb.from('member_devices').select('member_id').eq('user_id', s.user.id).maybeSingle();
+  const { data, error } = await sb.from('member_devices').select('member_id').eq('user_id', s.user.id).maybeSingle();
+  if (error) throw error; // server asleep or offline: don't treat it as "not a member"
   return data?.member_id || null;
 }
 async function loadMembers() {
@@ -133,7 +134,7 @@ async function boot() {
     showNoInvite();
   } catch (e) {
     console.error(e);
-    welcome(`<h2>Can't reach GardenBud</h2><p class="muted">Check your connection and try again.</p>
+    welcome(`<h2>GardenBud is waking up</h2><p class="muted">The garden database is asleep or offline. Your gardens are safe. If this lasts more than a few minutes, the database may need to be restored in Supabase.</p>
       <button class="primary" onclick="location.reload()">Try again</button>`);
   }
 }
